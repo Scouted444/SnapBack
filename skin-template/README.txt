@@ -1,4 +1,4 @@
-RAZR V3 Launcher - skin template
+SnapBack - skin template
 ================================
 Everything is optional. Anything you leave out uses the launcher's built-in look.
 
@@ -18,5 +18,5 @@ Icon slots (the PNGs in icons/ are the built-in icons, ready to edit or replace)
 
 To install: zip the "skin" folder, then on the phone go to
 Settings > Import skin (.zip).  Settings > Remove skin goes back to the built-in look.
-You can also copy the folder straight to Android/data/com.scouted444.razrv3/files/skin
+You can also copy the folder straight to Android/data/com.scouted444.snapback/files/skin
 over USB and restart the launcher.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns a J2ME Loader checkout into the RAZR V3 Launcher build.
+"""Turns a J2ME Loader checkout into the SnapBack build.
 
 Usage: patch_upstream.py <path-to-J2ME-Loader-checkout>
 
@@ -10,8 +10,8 @@ import os
 import re
 import sys
 
-APP_ID = "com.scouted444.razrv3"
-APP_NAME = "RAZR V3 Launcher"
+APP_ID = "com.scouted444.snapback"
+APP_NAME = "SnapBack"
 
 
 def edit(path, func):

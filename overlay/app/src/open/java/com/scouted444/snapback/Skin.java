@@ -1,4 +1,4 @@
-package com.scouted444.razrv3;
+package com.scouted444.snapback;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -33,7 +33,7 @@ import java.util.zip.ZipInputStream;
  * </pre>
  *
  * Slot names are listed in {@link Icons#NAMES}. The folder lives at
- * Android/data/com.scouted444.razrv3/files/skin on the phone, or can be
+ * Android/data/com.scouted444.snapback/files/skin on the phone, or can be
  * imported from a .zip in Settings.
  */
 public final class Skin {

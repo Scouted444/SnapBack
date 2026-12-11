@@ -1,4 +1,4 @@
-package com.scouted444.razrv3;
+package com.scouted444.snapback;
 
 /** Colour schemes modelled on the classic V3 handset finishes. */
 public final class Theme {

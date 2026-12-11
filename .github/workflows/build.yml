@@ -56,21 +56,21 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p dist
-          cp upstream/app/build/outputs/apk/open/release/*.apk "dist/RAZR-V3-Launcher-1.0.${{ github.run_number }}.apk"
+          cp upstream/app/build/outputs/apk/open/release/*.apk "dist/SnapBack-1.0.${{ github.run_number }}.apk"
           ls -la dist
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RAZR-V3-Launcher
+          name: SnapBack
           path: dist/*.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: RAZR V3 Launcher 1.0.${{ github.run_number }}
+          name: SnapBack 1.0.${{ github.run_number }}
           body: |
             Built from ${{ github.sha }} with the J2ME Loader commit pinned in UPSTREAM_COMMIT.
-            Install the APK on the phone, press Home, and pick **RAZR V3** as the home app.
+            Install the APK on the phone, press Home, and pick **SnapBack** as the home app.
           files: dist/*.apk

@@ -1,6 +1,6 @@
-# RAZR V3 Launcher
+# SnapBack
 
-A Motorola RAZR V3–style home screen for the **Vortex V3** flip phone (Android 11 Go, 2.4" 240×320 screen, keypad),
+A flip-phone–style home screen, inspired by the classic RAZR era, for the **Vortex V3** flip phone (Android 11 Go, 2.4" 240×320 screen, keypad),
 with a **built-in Java ME (J2ME) emulator** so old `.jar` phone games run right from the launcher.
 
 ![screens](docs/screens.png)
@@ -33,7 +33,7 @@ skin/
 ```
 
 `skin-template/` has the full slot list and the built-in icons as editable PNGs. Zip a `skin` folder and load it from
-**Settings → Import skin (.zip)**, or copy it to `Android/data/com.scouted444.razrv3/files/skin` over USB.
+**Settings → Import skin (.zip)**, or copy it to `Android/data/com.scouted444.snapback/files/skin` over USB.
 **Settings → Remove skin** goes back to the defaults. Only add files you have the rights to use.
 
 ## How it's built
@@ -51,7 +51,7 @@ To update the emulator, change `UPSTREAM_COMMIT` to a newer J2ME Loader commit.
 ## Install on the phone
 
 1. Download the APK from the latest release and install it (allow installs from unknown sources).
-2. Press **Home** and choose **RAZR V3** → *Always*. (Or: Settings → Apps → Default apps → Home app.)
+2. Press **Home** and choose **SnapBack** → *Always*. (Or: Settings → Apps → Default apps → Home app.)
 3. Java games: Main Menu → Java Games → *Install game* → pick a `.jar`. The first launch of each game opens its setup screen; press *Start*.
 
 Key mapping note: the left soft key is read as `SOFT_LEFT` or `MENU`, the right soft key as `SOFT_RIGHT` or `BACK` – that covers how most Android flip phones report them.

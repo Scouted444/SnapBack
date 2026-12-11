@@ -1,4 +1,4 @@
-package com.scouted444.razrv3;
+package com.scouted444.snapback;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -299,7 +299,7 @@ public final class Menus {
 				ver = host.act.getPackageManager().getPackageInfo(host.act.getPackageName(), 0).versionName;
 			} catch (Exception ignored) {
 			}
-			out.add(new ListScreen.Item("RAZR V3 Launcher", Icons.HOME, null).sub("Version " + ver));
+			out.add(new ListScreen.Item("SnapBack", Icons.HOME, null).sub("Version " + ver));
 			out.add(new ListScreen.Item("Java engine", Icons.JAVA, null).sub("J2ME Loader, Apache-2.0"));
 			out.add(new ListScreen.Item("Device", Icons.PHONE, null).sub(Build.MANUFACTURER + " " + Build.MODEL));
 			out.add(new ListScreen.Item("Android", Icons.INFO, null).sub(Build.VERSION.RELEASE));

@@ -1,4 +1,4 @@
-package com.scouted444.razrv3;
+package com.scouted444.snapback;
 
 import android.content.Context;
 import android.content.SharedPreferences;

@@ -14,11 +14,11 @@
 
     <application>
         <activity
-            android:name="com.scouted444.razrv3.RazrActivity"
+            android:name="com.scouted444.snapback.RazrActivity"
             android:exported="true"
-            android:label="RAZR V3"
+            android:label="SnapBack"
             android:launchMode="singleTask"
-            android:taskAffinity="com.scouted444.razrv3.home"
+            android:taskAffinity="com.scouted444.snapback.home"
             android:stateNotNeeded="true"
             android:clearTaskOnLaunch="true"
             android:excludeFromRecents="true"

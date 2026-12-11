@@ -1,4 +1,4 @@
-package com.scouted444.razrv3;
+package com.scouted444.snapback;
 
 import android.content.Intent;
 import android.graphics.Canvas;
