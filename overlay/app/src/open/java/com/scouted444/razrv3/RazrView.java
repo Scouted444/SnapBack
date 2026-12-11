@@ -51,14 +51,36 @@ public final class RazrView extends View {
 
 	private ToneGenerator tone;
 
-	public final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+	public final ScaledPaint text = new ScaledPaint(Paint.ANTI_ALIAS_FLAG);
 	public final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Rect tmpR = new Rect();
 	private final RectF tmpRF = new RectF();
 	private final Path tmpPath = new Path();
 
-	public static final Typeface BOLD = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
-	public static final Typeface PLAIN = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL);
+	public static Typeface BOLD = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD);
+	public static Typeface PLAIN = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL);
+	public static Typeface DIAL = PLAIN;
+
+	/** Picks up fonts from the skin folder (or goes back to the built-in ones). */
+	public void applySkin() {
+		Typeface base = Skin.font != null ? Skin.font : Typeface.SANS_SERIF;
+		PLAIN = Typeface.create(base, Typeface.NORMAL);
+		BOLD = Typeface.create(base, Typeface.BOLD);
+		DIAL = Skin.fontDial != null ? Skin.fontDial : PLAIN;
+		text.scale = prefs.textScale();
+		wallCache = null;
+		invalidate();
+	}
+
+	/** Paint whose text sizes follow the "Text size" setting. */
+	public static final class ScaledPaint extends Paint {
+		public float scale = 1f;
+
+		public ScaledPaint(int flags) { super(flags); }
+
+		@Override
+		public void setTextSize(float size) { super.setTextSize(size * scale); }
+	}
 
 	public RazrView(RazrActivity act) {
 		super(act);
@@ -70,6 +92,7 @@ public final class RazrView extends View {
 		setFocusable(true);
 		setFocusableInTouchMode(true);
 		setKeepScreenOn(false);
+		text.scale = prefs.textScale();
 		stack.add(new IdleScreen(this));
 	}
 
@@ -146,6 +169,7 @@ public final class RazrView extends View {
 
 	public void beep(int key, char ch) {
 		if (!prefs.keyBeep()) return;
+		if (Skin.playKey()) return;
 		try {
 			if (tone == null) tone = new ToneGenerator(AudioManager.STREAM_SYSTEM, 35);
 			int t = ToneGenerator.TONE_PROP_BEEP;
@@ -261,7 +285,8 @@ public final class RazrView extends View {
 	}
 
 	private void drawWallpaper(Canvas c) {
-		int key = theme.hashCode() * 31 + (wallpaper == null ? 0 : wallpaper.hashCode())
+		Bitmap wp = wallpaper != null ? wallpaper : Skin.wallpaper;
+		int key = theme.hashCode() * 31 + (wp == null ? 0 : wp.hashCode())
 				+ prefs.wallpaperStyle() * 7 + (int) lh;
 		if (wallCache == null || wallCacheKey != key) {
 			int pw = Math.max(1, getWidth()), ph = Math.max(1, getHeight());
@@ -285,6 +310,7 @@ public final class RazrView extends View {
 
 	private void paintWallpaper(Canvas c) {
 		Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+		Bitmap wallpaper = this.wallpaper != null ? this.wallpaper : Skin.wallpaper;
 		if (wallpaper != null) {
 			float sw = LW / wallpaper.getWidth(), sh = lh / wallpaper.getHeight();
 			float s = Math.max(sw, sh);

@@ -1,5 +1,6 @@
 package com.scouted444.razrv3;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -15,6 +16,14 @@ public final class Icons {
 			MUSIC = 14, CALC = 15, CALENDAR = 16, ALARM = 17, INFO = 18, PALETTE = 19, CLOCK = 20,
 			PHONE = 21, HOME = 22, WALLPAPER = 23, SOUND = 24, BACKSPACE = 25, FILES = 26;
 
+	/** File names for skin icon slots (skin/icons/<name>.png), indexed by the constants above. */
+	public static final String[] NAMES = {
+			"calls", "web", "java", "messages", "contacts", "settings",
+			"media", "tools", "apps", "favorites", "add", "folder", "camera", "pictures",
+			"music", "calculator", "calendar", "alarm", "info", "colors", "clock",
+			"phone", "home", "wallpaper", "sound", "delete", "files",
+	};
+
 	private static final int[] COLORS = {
 			0xFF2E9B4F, 0xFF2A6FD6, 0xFFE0662A, 0xFFE0B020, 0xFF7A4FD0, 0xFF6B7480,
 			0xFFD23C6E, 0xFF3C9DAA, 0xFF3B5BD6, 0xFFE3A21A, 0xFF2E9B4F, 0xFFC98A2A, 0xFF4A4F58, 0xFF2F8FD6,
@@ -23,6 +32,7 @@ public final class Icons {
 	};
 
 	private static final Paint P = new Paint(Paint.ANTI_ALIAS_FLAG);
+	private static final Paint BMP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 	private static final Path PATH = new Path();
 	private static final RectF R = new RectF();
 
@@ -35,6 +45,17 @@ public final class Icons {
 	/** Draws a tile icon centred on (cx, cy) with the given edge size. */
 	public static void draw(Canvas c, int kind, float cx, float cy, float size, boolean glow) {
 		float h = size / 2f;
+		if (kind >= 0 && kind < NAMES.length) {
+			Bitmap b = glow && Skin.iconsSel[kind] != null ? Skin.iconsSel[kind] : Skin.icons[kind];
+			if (b != null) {
+				// keep the image's aspect ratio inside the icon box
+				float s = size / Math.max(b.getWidth(), b.getHeight());
+				float w = b.getWidth() * s / 2f, hh = b.getHeight() * s / 2f;
+				R.set(cx - w, cy - hh, cx + w, cy + hh);
+				c.drawBitmap(b, null, R, BMP);
+				return;
+			}
+		}
 		int base = color(kind);
 		if (glow) {
 			P.setStyle(Paint.Style.FILL);

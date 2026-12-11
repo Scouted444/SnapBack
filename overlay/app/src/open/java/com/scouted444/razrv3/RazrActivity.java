@@ -22,7 +22,8 @@ import java.io.InputStream;
 
 /** Home-screen activity. All UI lives in {@link RazrView}; this class wires up the phone. */
 public final class RazrActivity extends Activity {
-	private static final int REQ_JAR = 41, REQ_WALL = 42;
+	private static final int REQ_JAR = 41, REQ_WALL = 42, REQ_SKIN = 43;
+	private static boolean startedOnce;
 
 	private RazrView view;
 
@@ -49,6 +50,29 @@ public final class RazrActivity extends Activity {
 		view.requestFocus();
 		view.apps.reload(list -> view.refreshAll());
 		loadWallpaper();
+		loadSkin(!startedOnce);
+		startedOnce = true;
+	}
+
+	private void loadSkin(final boolean playStartup) {
+		new Thread(() -> {
+			Skin.load(this);
+			runOnUiThread(() -> {
+				view.applySkin();
+				if (playStartup) Skin.playStartup();
+			});
+		}, "razr-skin").start();
+	}
+
+	public void pickSkin() {
+		Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+		i.addCategory(Intent.CATEGORY_OPENABLE);
+		i.setType("*/*");
+		try {
+			startActivityForResult(i, REQ_SKIN);
+		} catch (Exception e) {
+			view.notice("Copy files to Android/data/" + getPackageName() + "/files/skin");
+		}
 	}
 
 	@Override
@@ -259,6 +283,22 @@ public final class RazrActivity extends Activity {
 			} catch (Exception e) {
 				view.notice("Couldn't install");
 			}
+		} else if (req == REQ_SKIN) {
+			view.notice("Importing skin\u2026");
+			new Thread(() -> {
+				String msg;
+				try {
+					int n = Skin.importZip(this, uri);
+					msg = n == 0 ? "No files in that zip" : "Skin loaded (" + n + " files)";
+				} catch (Exception e) {
+					msg = "Not a valid skin zip";
+				}
+				final String m = msg;
+				runOnUiThread(() -> {
+					view.applySkin();
+					view.notice(m);
+				});
+			}, "razr-skin-import").start();
 		} else if (req == REQ_WALL) {
 			try {
 				getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);

@@ -48,7 +48,7 @@ public final class IdleScreen extends Screen {
 		boolean h24 = host.prefs.clock24();
 		String time = timeString(h24, true);
 		float cy = top + (bottom - top) * 0.46f;
-		t.setTypeface(RazrView.PLAIN);
+		t.setTypeface(RazrView.DIAL);
 		t.setTextSize(52);
 		t.setLetterSpacing(-0.02f);
 		shadowText(c, time, w / 2, cy, fg, shadow);

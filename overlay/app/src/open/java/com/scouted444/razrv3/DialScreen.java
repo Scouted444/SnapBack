@@ -31,7 +31,7 @@ public final class DialScreen extends Screen {
 
 		String s = number.toString();
 		float size = 34;
-		t.setTypeface(RazrView.PLAIN);
+		t.setTypeface(RazrView.DIAL);
 		t.setTextAlign(Paint.Align.RIGHT);
 		t.setTextSize(size);
 		while (size > 18 && t.measureText(s) > w - 20) {

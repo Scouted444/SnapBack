@@ -24,6 +24,10 @@ public final class Prefs {
 	public boolean keyBeep() { return sp.getBoolean("beep", true); }
 	public void setKeyBeep(boolean b) { sp.edit().putBoolean("beep", b).apply(); }
 
+	public float textScale() { return sp.getInt("textPct", 100) / 100f; }
+	public int textPct() { return sp.getInt("textPct", 100); }
+	public void setTextPct(int p) { sp.edit().putInt("textPct", p).apply(); }
+
 	public int wallpaperStyle() { return sp.getInt("wallStyle", 0); }
 	public void setWallpaperStyle(int i) { sp.edit().putInt("wallStyle", i).apply(); }
 

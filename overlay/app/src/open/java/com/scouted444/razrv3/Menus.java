@@ -260,6 +260,22 @@ public final class Menus {
 				}
 			}).value(() -> host.hasPhotoWallpaper() ? "Photo (OK clears)" : WALL_STYLES[p.wallpaperStyle() % WALL_STYLES.length]));
 			out.add(new ListScreen.Item("Wallpaper photo…", Icons.GALLERY, () -> host.act.pickWallpaper()));
+			out.add(new ListScreen.Item("Text size", Icons.INFO, () -> {
+				int[] steps = {85, 100, 115, 130};
+				int next = steps[0];
+				for (int i = 0; i < steps.length; i++) {
+					if (steps[i] == p.textPct()) { next = steps[(i + 1) % steps.length]; break; }
+				}
+				p.setTextPct(next);
+				host.applySkin();
+			}).value(() -> p.textPct() + "%"));
+			out.add(new ListScreen.Item("Import skin (.zip)\u2026", Icons.FOLDER, () -> host.act.pickSkin())
+					.sub("Fonts, icons, wallpaper, sounds"));
+			out.add(new ListScreen.Item("Remove skin", Icons.BACKSPACE, () -> {
+				Skin.clear(host.act);
+				host.applySkin();
+				host.notice("Built-in look restored");
+			}).value(() -> Skin.active() ? "In use" : "None"));
 			out.add(new ListScreen.Item("Clock", Icons.CLOCK, () -> p.setClock24(!p.clock24()))
 					.value(() -> p.clock24() ? "24 hour" : "12 hour"));
 			out.add(new ListScreen.Item("Key tones", Icons.SOUND, () -> p.setKeyBeep(!p.keyBeep()))

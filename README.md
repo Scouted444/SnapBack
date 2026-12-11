@@ -15,7 +15,26 @@ with a **built-in Java ME (J2ME) emulator** so old `.jar` phone games run right 
 - **All Apps**: every installed Android app with its icon. Number keys jump by letter (2 = ABC…). Options: Add to Favorites, App info, Uninstall.
 - **Java Games**: lists installed J2ME games with their icons; play, per-game settings (screen size, keys, speed), install a new `.jar`/`.jad`, and the full emulator manager.
 - **Settings**: 5 color styles (Electric Blue, Hot Pink, Midnight Black, Silver, Gold), wallpaper style or your own photo, 12/24-hour clock, key tones (DTMF beeps), default-home shortcut.
+- **Skins (your own res folder)**: swap in your own font, dialer font, icons, wallpaper, key sound and startup sound, plus a text-size setting. See below.
 - Works with touch too (tap items, tap the soft-key bar, drag lists).
+
+## Skins
+
+The launcher reads an optional `skin/` folder; anything missing falls back to the built-in look.
+
+```
+skin/
+  font.ttf / font.otf          menus and labels
+  font_dial.ttf                big clock and dialer digits
+  wallpaper.png                idle wallpaper
+  icons/<slot>.png             e.g. icons/messages.png (+ optional <slot>_selected.png)
+  sounds/key.ogg               key press sound
+  sounds/startup.ogg           plays when the launcher starts
+```
+
+`skin-template/` has the full slot list and the built-in icons as editable PNGs. Zip a `skin` folder and load it from
+**Settings → Import skin (.zip)**, or copy it to `Android/data/com.scouted444.razrv3/files/skin` over USB.
+**Settings → Remove skin** goes back to the defaults. Only add files you have the rights to use.
 
 ## How it's built
 
