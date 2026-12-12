@@ -44,9 +44,29 @@ public final class BrowserScreen extends Screen {
 	public static void open(RazrView host, String url) {
 		BrowserScreen s = new BrowserScreen(host);
 		WebView v = webView(host);
-		if (url != null) v.loadUrl(url);
-		else if (v.getUrl() == null) v.loadUrl(host.prefs.browserHome());
+		if (url != null) navigate(host, url);
+		else if (v.getUrl() == null) navigate(host, host.prefs.browserHome());
 		host.push(s);
+	}
+
+	/** Loads a web address, or SnapBack's themed start page for {@link StartPage#KEY}. */
+	static void navigate(RazrView host, String url) {
+		if (url == null || StartPage.KEY.equals(url)) {
+			web.loadDataWithBaseURL(StartPage.BASE, StartPage.html(host), "text/html", "utf-8", StartPage.BASE);
+		} else {
+			web.loadUrl(url);
+		}
+	}
+
+	static boolean onStartPage() {
+		String u = web == null ? null : web.getUrl();
+		return u != null && u.startsWith(StartPage.BASE);
+	}
+
+	/** Coming back from a skin or colour change: rebuild the start page so it matches. */
+	@Override
+	public void onShow() {
+		if (web != null && onStartPage()) navigate(host, StartPage.KEY);
 	}
 
 	@SuppressLint("SetJavaScriptEnabled")
@@ -80,14 +100,14 @@ public final class BrowserScreen extends Screen {
 			@Override
 			public void onPageFinished(WebView view, String url) {
 				progress = 100;
-				host.prefs.setBrowserLast(url);
+				if (url != null && !url.startsWith(StartPage.BASE)) host.prefs.setBrowserLast(url);
 				host.invalidate();
 			}
 		});
 		web.setWebChromeClient(new WebChromeClient() {
 			@Override
 			public void onReceivedTitle(WebView view, String t) {
-				title = t == null || t.isEmpty() ? "Web" : t;
+				title = onStartPage() ? "Web" : (t == null || t.isEmpty() ? "Web" : t);
 				host.invalidate();
 			}
 
@@ -299,7 +319,7 @@ public final class BrowserScreen extends Screen {
 	private void askAddress() {
 		String cur = web.getUrl() == null ? "" : web.getUrl();
 		host.push(new TextInputScreen(host, "Go to", cur, TextInputScreen.MODE_LOWER, 2000, "Go",
-				text -> web.loadUrl(toUrl(text))));
+				text -> navigate(host, toUrl(text))));
 	}
 
 	static String toUrl(String t) {
@@ -321,11 +341,13 @@ public final class BrowserScreen extends Screen {
 				host.pop();
 				host.push(bookmarks());
 			}).sub("Key #"));
-			out.add(new ListScreen.Item("Bookmark this page", Icons.PLUS, () -> {
-				host.prefs.addBookmark(title, web.getUrl());
-				host.notice("Bookmarked");
-				host.pop();
-			}));
+			if (!onStartPage()) {
+				out.add(new ListScreen.Item("Bookmark this page", Icons.PLUS, () -> {
+					host.prefs.addBookmark(title, web.getUrl());
+					host.notice("Bookmarked");
+					host.pop();
+				}));
+			}
 			out.add(new ListScreen.Item("Back", Icons.HOME, () -> {
 				host.pop();
 				if (web.canGoBack()) web.goBack();
@@ -340,13 +362,23 @@ public final class BrowserScreen extends Screen {
 			}).sub("Key *"));
 			out.add(new ListScreen.Item("Home page", Icons.HOME, () -> {
 				host.pop();
-				web.loadUrl(host.prefs.browserHome());
+				navigate(host, host.prefs.browserHome());
 			}));
-			out.add(new ListScreen.Item("Set as home page", Icons.SETTINGS, () -> {
-				host.prefs.setBrowserHome(web.getUrl());
-				host.notice("Home page set");
-				host.pop();
-			}));
+			if (onStartPage()) {
+				if (!StartPage.KEY.equals(host.prefs.browserHome())) {
+					out.add(new ListScreen.Item("Use start page as home", Icons.SETTINGS, () -> {
+						host.prefs.setBrowserHome(StartPage.KEY);
+						host.notice("Home page set");
+						host.pop();
+					}));
+				}
+			} else {
+				out.add(new ListScreen.Item("Set as home page", Icons.SETTINGS, () -> {
+					host.prefs.setBrowserHome(web.getUrl());
+					host.notice("Home page set");
+					host.pop();
+				}));
+			}
 			out.add(new ListScreen.Item("Zoom in / out", Icons.INFO, () -> host.pop()).sub("Keys 3 and 1"));
 			out.add(new ListScreen.Item("Open in phone's browser", Icons.APPS, () -> {
 				host.pop();
@@ -366,7 +398,7 @@ public final class BrowserScreen extends Screen {
 			for (final String[] b : host.prefs.bookmarks()) {
 				out.add(new ListScreen.Item(b[0], Icons.FAVS, () -> {
 					host.pop();
-					web.loadUrl(b[1]);
+					navigate(host, b[1]);
 				}).sub(b[1]).options(() -> {
 					host.prefs.removeBookmark(b[1]);
 					host.notice("Bookmark removed");

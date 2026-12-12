@@ -36,7 +36,7 @@ public final class Prefs {
 	public boolean javaInApps() { return sp.getBoolean("javaInApps", true); }
 	public void setJavaInApps(boolean b) { sp.edit().putBoolean("javaInApps", b).apply(); }
 
-	public String browserHome() { return sp.getString("webHome", BrowserScreen.HOME); }
+	public String browserHome() { return sp.getString("webHome", StartPage.KEY); }
 	public void setBrowserHome(String u) { if (u != null) sp.edit().putString("webHome", u).apply(); }
 	public void setBrowserLast(String u) { if (u != null) sp.edit().putString("webLast", u).apply(); }
 
