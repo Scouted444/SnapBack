@@ -24,6 +24,15 @@ public final class Prefs {
 	public boolean keyBeep() { return sp.getBoolean("beep", true); }
 	public void setKeyBeep(boolean b) { sp.edit().putBoolean("beep", b).apply(); }
 
+	/** Display size in percent; 115 by default so the UI is a bit bigger than 1:1. */
+	public int uiPct() { return sp.getInt("uiPct", 115); }
+	public float uiScale() { return uiPct() / 100f; }
+	public void setUiPct(int p) { sp.edit().putInt("uiPct", p).apply(); }
+
+	/** Id of the built-in skin in use, "custom" for an imported zip, "" for none. */
+	public String skinId() { return sp.getString("skinId", ""); }
+	public void setSkinId(String s) { sp.edit().putString("skinId", s).apply(); }
+
 	public float textScale() { return sp.getInt("textPct", 100) / 100f; }
 	public int textPct() { return sp.getInt("textPct", 100); }
 	public void setTextPct(int p) { sp.edit().putInt("textPct", p).apply(); }

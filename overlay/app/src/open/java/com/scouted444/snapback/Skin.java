@@ -53,7 +53,45 @@ public final class Skin {
 	private static SoundPool pool;
 	private static int keyId;
 
+	/** Skins bundled in the APK (assets/skins/<id>/), as {id, display name}. */
+	public static final String[][] BUILT_IN = {
+			{"pixel-chrome", "Pixel Chrome"}, {"aero-bubble", "Aero Bubble"}, {"glass-seven", "Glass Seven"},
+			{"tile-eight", "Tile Eight"}, {"flat-ten", "Flat Ten"}, {"chrome-glow", "Chrome Glow"},
+	};
+
 	private Skin() {}
+
+	public static String nameOf(String id) {
+		if (id == null || id.isEmpty()) return "None";
+		if (id.equals("custom")) return "Imported";
+		for (String[] s : BUILT_IN) if (s[0].equals(id)) return s[1];
+		return id;
+	}
+
+	/** Copies a bundled skin into the skin folder and loads it. */
+	public static void installBuiltIn(Context c, String id) throws Exception {
+		File d = dir(c);
+		deleteTree(d);
+		//noinspection ResultOfMethodCallIgnored
+		d.mkdirs();
+		copyAsset(c.getAssets(), "skins/" + id, d);
+		load(c);
+	}
+
+	private static void copyAsset(android.content.res.AssetManager am, String path, File out) throws Exception {
+		String[] kids = am.list(path);
+		if (kids != null && kids.length > 0) {
+			//noinspection ResultOfMethodCallIgnored
+			out.mkdirs();
+			for (String k : kids) copyAsset(am, path + "/" + k, new File(out, k));
+			return;
+		}
+		try (InputStream in = am.open(path); OutputStream os = new FileOutputStream(out)) {
+			byte[] buf = new byte[16384];
+			int n;
+			while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+		}
+	}
 
 	public static File dir(Context c) {
 		File base = c.getExternalFilesDir(null);

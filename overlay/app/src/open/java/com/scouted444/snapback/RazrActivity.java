@@ -315,6 +315,7 @@ public final class RazrActivity extends Activity {
 				String msg;
 				try {
 					int n = Skin.importZip(this, uri);
+					if (n > 0) view.prefs.setSkinId("custom");
 					msg = n == 0 ? "No files in that zip" : "Skin loaded (" + n + " files)";
 				} catch (Exception e) {
 					msg = "Not a valid skin zip";

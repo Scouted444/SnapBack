@@ -26,7 +26,8 @@ import java.util.List;
  * screen (the Vortex V3's 2.4" QVGA panel maps 1:1).
  */
 public final class RazrView extends View {
-	public static final float LW = 240f;
+	/** Logical screen width; smaller = everything drawn bigger (Display size setting). */
+	public float LW = 240f;
 	public static final float STATUS_H = 18f, TITLE_H = 22f, SOFT_H = 24f;
 
 	public final RazrActivity act;
@@ -70,6 +71,7 @@ public final class RazrView extends View {
 		text.scale = prefs.textScale();
 		theme = Skin.themed(Theme.get(prefs.themeIndex()));
 		Icons.setPixelated(Skin.pixelated);
+		relayout();
 		wallCache = null;
 		invalidate();
 	}
@@ -255,9 +257,18 @@ public final class RazrView extends View {
 
 	@Override
 	protected void onSizeChanged(int w, int h, int ow, int oh) {
+		relayout();
+	}
+
+	/** Recomputes the scale from the screen size and the Display size setting. */
+	public void relayout() {
+		int w = getWidth(), h = getHeight();
+		LW = 240f / prefs.uiScale();
+		if (w <= 0 || h <= 0) return;
 		scale = w / LW;
 		lh = h / scale;
 		wallCache = null;
+		invalidate();
 	}
 
 	public float logicalHeight() { return lh; }

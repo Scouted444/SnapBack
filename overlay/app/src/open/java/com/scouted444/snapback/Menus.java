@@ -248,6 +248,17 @@ public final class Menus {
 		return new ListScreen(host, "Settings", () -> {
 			final Prefs p = host.prefs;
 			List<ListScreen.Item> out = new ArrayList<>();
+			out.add(new ListScreen.Item("Skins", Icons.PALETTE, () -> host.push(skins(host)))
+					.value(() -> Skin.nameOf(p.skinId())));
+			out.add(new ListScreen.Item("Display size", Icons.APPS, () -> {
+				int[] steps = {100, 115, 130, 145};
+				int next = steps[0];
+				for (int i = 0; i < steps.length; i++) {
+					if (steps[i] == p.uiPct()) { next = steps[(i + 1) % steps.length]; break; }
+				}
+				p.setUiPct(next);
+				host.relayout();
+			}).value(() -> p.uiPct() + "%"));
 			out.add(new ListScreen.Item("Color style", Icons.PALETTE, () ->
 					host.setTheme((p.themeIndex() + 1) % Theme.ALL.length))
 					.value(() -> host.theme.name));
@@ -269,13 +280,6 @@ public final class Menus {
 				p.setTextPct(next);
 				host.applySkin();
 			}).value(() -> p.textPct() + "%"));
-			out.add(new ListScreen.Item("Import skin (.zip)\u2026", Icons.FOLDER, () -> host.act.pickSkin())
-					.sub("Fonts, icons, wallpaper, sounds"));
-			out.add(new ListScreen.Item("Remove skin", Icons.BACKSPACE, () -> {
-				Skin.clear(host.act);
-				host.applySkin();
-				host.notice("Built-in look restored");
-			}).value(() -> Skin.active() ? "In use" : "None"));
 			out.add(new ListScreen.Item("Clock", Icons.CLOCK, () -> p.setClock24(!p.clock24()))
 					.value(() -> p.clock24() ? "24 hour" : "12 hour"));
 			out.add(new ListScreen.Item("Key tones", Icons.SOUND, () -> p.setKeyBeep(!p.keyBeep()))
@@ -289,6 +293,47 @@ public final class Menus {
 			out.add(new ListScreen.Item("About", Icons.INFO, () -> host.push(about(host))));
 			return out;
 		});
+	}
+
+	/** Pick a skin that ships with the app, import one, or go back to the plain look. */
+	public static ListScreen skins(final RazrView host) {
+		return new ListScreen(host, "Skins", () -> {
+			final Prefs p = host.prefs;
+			List<ListScreen.Item> out = new ArrayList<>();
+			for (final String[] s : Skin.BUILT_IN) {
+				out.add(new ListScreen.Item(s[1], Icons.PALETTE, () -> applyBuiltIn(host, s[0]))
+						.value(() -> s[0].equals(p.skinId()) ? "\u2713" : ""));
+			}
+			out.add(new ListScreen.Item("No skin", Icons.BACKSPACE, () -> {
+				Skin.clear(host.act);
+				p.setSkinId("");
+				host.applySkin();
+				host.notice("Plain look");
+			}).value(() -> p.skinId().isEmpty() ? "\u2713" : ""));
+			out.add(new ListScreen.Item("Import from .zip\u2026", Icons.FOLDER, () -> host.act.pickSkin())
+					.sub("Your own fonts, icons, wallpaper, sounds")
+					.value(() -> "custom".equals(p.skinId()) ? "\u2713" : ""));
+			return out;
+		});
+	}
+
+	private static void applyBuiltIn(final RazrView host, final String id) {
+		host.notice("Applying\u2026");
+		new Thread(() -> {
+			boolean ok;
+			try {
+				Skin.installBuiltIn(host.act, id);
+				ok = true;
+			} catch (Exception e) {
+				ok = false;
+			}
+			final boolean fine = ok;
+			host.act.runOnUiThread(() -> {
+				if (fine) host.prefs.setSkinId(id);
+				host.applySkin();
+				host.notice(fine ? Skin.nameOf(id) : "Couldn't apply skin");
+			});
+		}, "razr-skin-apply").start();
 	}
 
 	private static ListScreen about(RazrView host) {
