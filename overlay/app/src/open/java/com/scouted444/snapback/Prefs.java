@@ -33,6 +33,9 @@ public final class Prefs {
 	public String skinId() { return sp.getString("skinId", ""); }
 	public void setSkinId(String s) { sp.edit().putString("skinId", s).apply(); }
 
+	public boolean javaInApps() { return sp.getBoolean("javaInApps", true); }
+	public void setJavaInApps(boolean b) { sp.edit().putBoolean("javaInApps", b).apply(); }
+
 	public float textScale() { return sp.getInt("textPct", 100) / 100f; }
 	public int textPct() { return sp.getInt("textPct", 100); }
 	public void setTextPct(int p) { sp.edit().putInt("textPct", p).apply(); }

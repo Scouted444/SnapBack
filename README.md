@@ -12,7 +12,10 @@ with a **built-in Java ME (J2ME) emulator** so old `.jar` phone games run right 
   - Type digits → big-number dialer (OK/Send to call, Left soft key to save a contact)
   - D-pad shortcuts: ↑ All Apps · ↓ Phonebook · ← Messages · → Web
 - **3×3 Main Menu**: Recent Calls, Web Access, Java Games, Messages, Phonebook, Settings, Multimedia, Tools, All Apps. Keys 1–9 jump straight to an item.
-- **All Apps**: every installed Android app with its icon. Number keys jump by letter (2 = ABC…). Options: Add to Favorites, App info, Uninstall.
+- **All Apps**: every installed Android app with its icon, plus your installed Java games (marked "Java"; can be turned off in Settings). Number keys jump by letter (2 = ABC…). Options: Add to Favorites, App info, Uninstall.
+- **Built-in apps** in the launcher's style (every skin applies): Phonebook, Recent Calls (call back with OK/Send),
+  Messages (chat bubbles, classic multi-tap typing: tap 2 twice for "b", `#` = Abc/abc/ABC/123, `*` = symbols, `0` = space),
+  Calculator (D-pad = + − × ÷, OK = equals), Calendar (month view, `*`/`#` change month). Each has an "Open phone's … app" fallback.
 - **Java Games**: lists installed J2ME games with their icons; play, per-game settings (screen size, keys, speed), install a new `.jar`/`.jad`, and the full emulator manager.
 - **Settings**: 5 color styles (Electric Blue, Hot Pink, Midnight Black, Silver, Gold), wallpaper style or your own photo, 12/24-hour clock, key tones (DTMF beeps), default-home shortcut.
 - **Skins (your own res folder)**: swap in your own font, dialer font, icons, wallpaper, key sound and startup sound, plus a text-size setting. See below.

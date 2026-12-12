@@ -105,16 +105,16 @@ public final class IdleScreen extends Screen {
 				host.push(new DialScreen(host, ch));
 				return true;
 			case K_CALL:
-				Menus.recentCalls(host);
+				PhoneApps.openRecentCalls(host);
 				return true;
 			case K_UP:
 				host.push(Menus.allApps(host));
 				return true;
 			case K_DOWN:
-				Menus.contacts(host);
+				PhoneApps.openPhonebook(host);
 				return true;
 			case K_LEFT:
-				Menus.messages(host);
+				PhoneApps.openMessages(host);
 				return true;
 			case K_RIGHT:
 				Menus.web(host);

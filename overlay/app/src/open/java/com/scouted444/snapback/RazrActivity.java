@@ -26,6 +26,46 @@ import java.io.InputStream;
 public final class RazrActivity extends Activity {
 	private static final int REQ_JAR = 41, REQ_WALL = 42, REQ_SKIN = 43;
 	private static boolean startedOnce;
+	private static final int REQ_PERMS = 50;
+	private Runnable afterPerms;
+
+	/**
+	 * Runs {@code then} once every permission is granted, asking the user first if
+	 * needed. If they say no, shows a notice and does nothing.
+	 */
+	public void withPermissions(String[] perms, Runnable then) {
+		if (Build.VERSION.SDK_INT < 23) {
+			then.run();
+			return;
+		}
+		java.util.List<String> missing = new java.util.ArrayList<>();
+		for (String p : perms) {
+			if (checkSelfPermission(p) != android.content.pm.PackageManager.PERMISSION_GRANTED) missing.add(p);
+		}
+		if (missing.isEmpty()) {
+			then.run();
+			return;
+		}
+		afterPerms = then;
+		requestPermissions(missing.toArray(new String[0]), REQ_PERMS);
+	}
+
+	public boolean hasPermission(String p) {
+		return Build.VERSION.SDK_INT < 23
+				|| checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+	}
+
+	@Override
+	public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+		super.onRequestPermissionsResult(req, perms, results);
+		if (req != REQ_PERMS) return;
+		boolean all = results.length > 0;
+		for (int r : results) all &= r == android.content.pm.PackageManager.PERMISSION_GRANTED;
+		Runnable r = afterPerms;
+		afterPerms = null;
+		if (all && r != null) r.run();
+		else view.notice("Permission needed");
+	}
 
 	private RazrView view;
 

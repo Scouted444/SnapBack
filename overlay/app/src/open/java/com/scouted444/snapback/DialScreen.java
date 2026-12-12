@@ -61,8 +61,9 @@ public final class DialScreen extends Screen {
 				return true;
 			case K_OK:
 			case K_CALL:
-				host.launch(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number.toString()))));
+				String num = number.toString();
 				host.home();
+				PhoneApps.call(host, num);
 				return true;
 			case K_SOFT_L: {
 				Intent i = new Intent(Intent.ACTION_INSERT).setType("vnd.android.cursor.dir/contact");

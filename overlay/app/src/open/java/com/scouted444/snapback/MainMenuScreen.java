@@ -75,7 +75,7 @@ public final class MainMenuScreen extends Screen {
 				}
 				return false;
 			case K_CALL:
-				Menus.recentCalls(host);
+				PhoneApps.openRecentCalls(host);
 				return true;
 		}
 		return super.onKey(key, ch);
@@ -92,11 +92,11 @@ public final class MainMenuScreen extends Screen {
 
 	private void open(int i) {
 		switch (i) {
-			case 0: Menus.recentCalls(host); break;
+			case 0: PhoneApps.openRecentCalls(host); break;
 			case 1: Menus.web(host); break;
 			case 2: host.push(Menus.javaGames(host)); break;
-			case 3: Menus.messages(host); break;
-			case 4: Menus.contacts(host); break;
+			case 3: PhoneApps.openMessages(host); break;
+			case 4: PhoneApps.openPhonebook(host); break;
 			case 5: host.push(Menus.settings(host)); break;
 			case 6: host.push(Menus.multimedia(host)); break;
 			case 7: host.push(Menus.tools(host)); break;

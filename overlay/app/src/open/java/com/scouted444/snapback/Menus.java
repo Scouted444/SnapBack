@@ -79,6 +79,11 @@ public final class Menus {
 						.bitmap(a.icon)
 						.options(() -> host.push(appOptions(host, a))));
 			}
+			// installed Java games sit alongside the phone's apps
+			if (host.prefs.javaInApps()) {
+				for (final JavaGames.Game g : JavaGames.scan(48)) out.add(gameItem(host, g));
+				java.util.Collections.sort(out, (x, y) -> x.label.compareToIgnoreCase(y.label));
+			}
 			return out;
 		}).emptyText("Loading apps…").t9();
 	}
@@ -87,7 +92,15 @@ public final class Menus {
 		ensureApps(host);
 		return new ListScreen(host, "Favorites", () -> {
 			List<ListScreen.Item> out = new ArrayList<>();
+			List<JavaGames.Game> games = null;
 			for (String key : host.prefs.favorites()) {
+				if (key.startsWith(JAVA_KEY)) {
+					if (games == null) games = JavaGames.scan(48);
+					for (JavaGames.Game g : games) {
+						if (key.equals(JAVA_KEY + g.path)) out.add(gameItem(host, g));
+					}
+					continue;
+				}
 				final Apps.App a = host.apps.find(key);
 				if (a == null) continue;
 				out.add(new ListScreen.Item(a.label, Icons.APPS, () -> host.launch(Apps.launchIntent(a.component)))
@@ -174,6 +187,33 @@ public final class Menus {
 		});
 	}
 
+	static final String JAVA_KEY = "java:";
+
+	/** A Java game shown as an app: OK plays it, Options has favourites and settings. */
+	private static ListScreen.Item gameItem(final RazrView host, final JavaGames.Game g) {
+		return new ListScreen.Item(g.name, Icons.JAVA, () -> play(host, g))
+				.bitmap(g.icon)
+				.value(() -> "Java")
+				.options(() -> host.push(gameAppOptions(host, g)));
+	}
+
+	private static ListScreen gameAppOptions(final RazrView host, final JavaGames.Game g) {
+		return new ListScreen(host, g.name, () -> {
+			List<ListScreen.Item> out = new ArrayList<>();
+			final String key = JAVA_KEY + g.path;
+			out.add(new ListScreen.Item("Play", Icons.JAVA, () -> play(host, g)));
+			final boolean fav = host.prefs.isFavorite(key);
+			out.add(new ListScreen.Item(fav ? "Remove from Favorites" : "Add to Favorites", Icons.FAVS, () -> {
+				host.prefs.toggleFavorite(key);
+				host.notice(fav ? "Removed" : "Added to Favorites");
+				host.pop();
+			}));
+			out.add(new ListScreen.Item("Game settings", Icons.SETTINGS,
+					() -> safe(host, () -> JavaGames.gameSettings(host.act, g))));
+			return out;
+		});
+	}
+
 	private static void play(RazrView host, JavaGames.Game g) {
 		safe(host, () -> JavaGames.play(host.act, g));
 	}
@@ -182,6 +222,13 @@ public final class Menus {
 		return new ListScreen(host, g.name, () -> {
 			List<ListScreen.Item> out = new ArrayList<>();
 			out.add(new ListScreen.Item("Play", Icons.JAVA, () -> play(host, g)));
+			final String key = JAVA_KEY + g.path;
+			final boolean fav = host.prefs.isFavorite(key);
+			out.add(new ListScreen.Item(fav ? "Remove from Favorites" : "Add to Favorites", Icons.FAVS, () -> {
+				host.prefs.toggleFavorite(key);
+				host.notice(fav ? "Removed" : "Added to Favorites");
+				host.pop();
+			}));
 			out.add(new ListScreen.Item("Game settings", Icons.SETTINGS,
 					() -> safe(host, () -> JavaGames.gameSettings(host.act, g)))
 					.sub("Screen size, keys, speed"));
@@ -223,10 +270,8 @@ public final class Menus {
 	public static ListScreen tools(final RazrView host) {
 		return new ListScreen(host, "Tools", () -> {
 			List<ListScreen.Item> out = new ArrayList<>();
-			out.add(new ListScreen.Item("Calculator", Icons.CALC,
-					() -> launchAny(host, selector(Intent.CATEGORY_APP_CALCULATOR))));
-			out.add(new ListScreen.Item("Calendar", Icons.CALENDAR,
-					() -> launchAny(host, selector(Intent.CATEGORY_APP_CALENDAR))));
+			out.add(new ListScreen.Item("Calculator", Icons.CALC, () -> host.push(new CalculatorScreen(host))));
+			out.add(new ListScreen.Item("Calendar", Icons.CALENDAR, () -> CalendarScreen.open(host)));
 			out.add(new ListScreen.Item("Alarm Clock", Icons.ALARM,
 					() -> launchAny(host, new Intent(AlarmClock.ACTION_SHOW_ALARMS))));
 			out.add(new ListScreen.Item("Files", Icons.FILES, () -> {
@@ -284,6 +329,8 @@ public final class Menus {
 					.value(() -> p.clock24() ? "24 hour" : "12 hour"));
 			out.add(new ListScreen.Item("Key tones", Icons.SOUND, () -> p.setKeyBeep(!p.keyBeep()))
 					.value(() -> p.keyBeep() ? "On" : "Off"));
+			out.add(new ListScreen.Item("Java games in All Apps", Icons.JAVA,
+					() -> p.setJavaInApps(!p.javaInApps())).value(() -> p.javaInApps() ? "On" : "Off"));
 			out.add(new ListScreen.Item("Java emulator", Icons.JAVA,
 					() -> safe(host, () -> JavaGames.openEmulatorSettings(host.act))));
 			out.add(new ListScreen.Item("Default home app", Icons.HOME, () -> launchAny(host,
