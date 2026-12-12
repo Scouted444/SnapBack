@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout launcher
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history + tags for the release changelog
 
       - name: Fetch J2ME Loader (pinned)
         run: |
@@ -61,20 +63,29 @@ jobs:
         run: |
           mkdir -p dist
           cp upstream/app/build/outputs/apk/open/release/*.apk "dist/SnapBack-1.0.${{ github.run_number }}.apk"
+          (cd skin-template && zip -qr ../dist/skin-template.zip skin README.txt)
           ls -la dist
+
+      - name: Write release notes
+        run: |
+          bash tools/release_notes.sh "1.0.${{ github.run_number }}" "dist/SnapBack-1.0.${{ github.run_number }}.apk" dist/notes.md
+          cat dist/notes.md
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: SnapBack
-          path: dist/*.apk
+          path: |
+            dist/*.apk
+            dist/skin-template.zip
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: SnapBack 1.0.${{ github.run_number }}
-          body: |
-            Built from ${{ github.sha }} with the J2ME Loader commit pinned in UPSTREAM_COMMIT.
-            Install the APK on the phone, press Home, and pick **SnapBack** as the home app.
-          files: dist/*.apk
+          name: "📱 SnapBack 1.0.${{ github.run_number }}"
+          body_path: dist/notes.md
+          make_latest: true
+          files: |
+            dist/SnapBack-1.0.${{ github.run_number }}.apk
+            dist/skin-template.zip

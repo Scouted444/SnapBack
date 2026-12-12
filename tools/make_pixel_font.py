@@ -69,16 +69,12 @@ def build(out):
         rows = rows.split('|')
         width = max(len(r) for r in rows)
         pen = TTGlyphPen(None)
-        for ri, r in enumerate(rows):
-            y_top = (7 - ri) * U          # row 0 top edge at 700
-            c = 0
-            while c < len(r):
-                if r[c] == '#':
-                    s = c
-                    while c < len(r) and r[c] == '#': c += 1
-                    rect(pen, s * U, y_top - U, c * U, y_top)
-                else:
-                    c += 1
+        cells = {(c, ri) for ri, r in enumerate(rows) for c, ch in enumerate(r) if ch == '#'}
+        for loop in outline(cells):
+            pen.moveTo(loop[0])
+            for pt in loop[1:]:
+                pen.lineTo(pt)
+            pen.closePath()
         glyphs[name] = pen.glyph()
         metrics[name] = ((width + 1) * U, 0)
     fb = FontBuilder(unitsPerEm=1000, isTTF=True)
@@ -94,6 +90,41 @@ def build(out):
     fb.setupOS2(sTypoAscender=ASC, sTypoDescender=-DESC, usWinAscent=ASC, usWinDescent=DESC)
     fb.setupPost()
     fb.save(out)
+
+def outline(cells):
+    """Traces the filled pixels into seamless outlines (no shared edges, so no hairlines)."""
+    edges = {}
+    def add(a, b):
+        if (b, a) in edges:
+            del edges[(b, a)]        # an edge shared by two pixels is inside the shape
+        else:
+            edges[(a, b)] = True
+    for (c, r) in cells:
+        x0, x1 = c * U, (c + 1) * U
+        top, bot = (7 - r) * U, (6 - r) * U
+        # clockwise in font space (y up): left side up, top right, right side down, bottom left
+        add((x0, bot), (x0, top)); add((x0, top), (x1, top)); add((x1, top), (x1, bot)); add((x1, bot), (x0, bot))
+    nxt = {}
+    for a, b in edges:
+        nxt.setdefault(a, []).append(b)
+    loops = []
+    while nxt:
+        start = next(iter(nxt))
+        loop, cur = [start], start
+        while True:
+            b = nxt[cur].pop()
+            if not nxt[cur]:
+                del nxt[cur]
+            if b == start:
+                break
+            loop.append(b)
+            cur = b
+        # drop points in the middle of straight runs
+        simple = [p for i, p in enumerate(loop)
+                  if not ((loop[i - 1][0] == p[0] == loop[(i + 1) % len(loop)][0]) or
+                          (loop[i - 1][1] == p[1] == loop[(i + 1) % len(loop)][1]))]
+        loops.append(simple)
+    return loops
 
 def rect(pen, x0, y0, x1, y1):
     # clockwise outer contour (TrueType convention)

@@ -86,10 +86,16 @@ public final class Skin {
 			for (String k : kids) copyAsset(am, path + "/" + k, new File(out, k));
 			return;
 		}
-		try (InputStream in = am.open(path); OutputStream os = new FileOutputStream(out)) {
+		InputStream in;
+		try {
+			in = am.open(path);
+		} catch (java.io.FileNotFoundException emptyFolder) {
+			return; // an empty folder lists no children and can't be opened: nothing to copy
+		}
+		try (InputStream src = in; OutputStream os = new FileOutputStream(out)) {
 			byte[] buf = new byte[16384];
 			int n;
-			while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+			while ((n = src.read(buf)) > 0) os.write(buf, 0, n);
 		}
 	}
 

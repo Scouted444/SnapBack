@@ -1,77 +1,189 @@
-# SnapBack
+<p align="center">
+  <img src="docs/banner.png" alt="SnapBack: the flip-phone home screen, with Java games built in" width="100%">
+</p>
 
-A flip-phone–style home screen, inspired by the classic RAZR era, for the **Vortex V3** flip phone (Android 11 Go, 2.4" 240×320 screen, keypad),
-with a **built-in Java ME (J2ME) emulator** so old `.jar` phone games run right from the launcher.
+<p align="center">
+  <a href="https://github.com/Scouted444/SnapBack/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Scouted444/SnapBack?style=for-the-badge&color=2f84f0&label=download&logo=android&logoColor=white"></a>
+  <a href="https://github.com/Scouted444/SnapBack/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/Scouted444/SnapBack/build.yml?branch=main&style=for-the-badge&label=build&logo=githubactions&logoColor=white"></a>
+  <img alt="Android 11+" src="https://img.shields.io/badge/android-11%2B%20(Go)-3ddc84?style=for-the-badge&logo=android&logoColor=white">
+  <img alt="Keypad first" src="https://img.shields.io/badge/keypad-first-ff9f1c?style=for-the-badge">
+</p>
 
-![screens](docs/screens.png)
+<p align="center">
+  <b>SnapBack</b> turns a modern Android flip phone into a proper 2000s-style handset:<br>
+  a keypad-driven home screen, built-in phone apps, a web browser, swappable skins,<br>
+  and a <b>Java ME (J2ME) emulator</b> so classic <code>.jar</code> phone games run right from the menu.
+</p>
 
-## What's in it
+<p align="center">
+  Made for the <b>Vortex V3</b> (Android 11 Go, 2.4" 240×320 screen) · works on any Android 11+ phone with a keypad or touch screen.
+</p>
 
-- **Idle screen**: carrier, big clock, date, signal and battery bars, glowing wallpaper.
-  - Center key → **Main Menu** · Left soft key → **Favorites** · Right soft key / Back → **Java Games**
-  - Type digits → big-number dialer (OK/Send to call, Left soft key to save a contact)
-  - D-pad shortcuts: ↑ All Apps · ↓ Phonebook · ← Messages · → Web
-- **3×3 Main Menu**: Recent Calls, Web Access, Java Games, Messages, Phonebook, Settings, Multimedia, Tools, All Apps. Keys 1–9 jump straight to an item.
-- **All Apps**: every installed Android app with its icon, plus your installed Java games (marked "Java"; can be turned off in Settings). Number keys jump by letter (2 = ABC…). Options: Add to Favorites, App info, Uninstall.
-- **Built-in apps** in the launcher's style (every skin applies): Phonebook, Recent Calls (call back with OK/Send),
-  Messages (chat bubbles, classic multi-tap typing: tap 2 twice for "b", `#` = Abc/abc/ABC/123, `*` = symbols, `0` = space),
-  Web browser (opens on a start page themed to your skin, with search and bookmark tiles; D-pad moves an arrow, OK clicks, keypad typing into text boxes, bookmarks; keys 2/8 page, 4/6 back/forward, 0 address, 1/3 zoom, * reload, # bookmarks), Calculator (D-pad = + − × ÷, OK = equals), Calendar (month view, `*`/`#` change month). Each has an "Open phone's … app" fallback.
-- **Java Games**: lists installed J2ME games with their icons; play, per-game settings (screen size, keys, speed), install a new `.jar`/`.jad`, and the full emulator manager.
-- **Settings**: 5 color styles (Electric Blue, Hot Pink, Midnight Black, Silver, Gold), wallpaper style or your own photo, 12/24-hour clock, key tones (DTMF beeps), default-home shortcut.
-- **Skins (your own res folder)**: swap in your own font, dialer font, icons, wallpaper, key sound and startup sound, plus a text-size setting. See below.
-- Works with touch too (tap items, tap the soft-key bar, drag lists).
+---
 
-## Skins
+## 📸 Screens
 
-The launcher reads an optional `skin/` folder; anything missing falls back to the built-in look.
+<table>
+  <tr>
+    <td align="center"><img src="docs/screens/home_pixel.png" width="200"><br><sub><b>Home</b> · Pixel Chrome</sub></td>
+    <td align="center"><img src="docs/screens/menu_aero.png" width="200"><br><sub><b>Main menu</b> · Aero Bubble</sub></td>
+    <td align="center"><img src="docs/screens/chat_aero.png" width="200"><br><sub><b>Messages</b> · multi-tap typing</sub></td>
+    <td align="center"><img src="docs/screens/browser_aero.png" width="200"><br><sub><b>Web</b> · themed start page</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screens/apps_pixel.png" width="200"><br><sub><b>All Apps</b> · Java games mixed in</sub></td>
+    <td align="center"><img src="docs/screens/phonebook_eight.png" width="200"><br><sub><b>Phonebook</b> · Tile Eight</sub></td>
+    <td align="center"><img src="docs/screens/calc_ten.png" width="200"><br><sub><b>Calculator</b> · Flat Ten</sub></td>
+    <td align="center"><img src="docs/screens/calendar_chrome.png" width="200"><br><sub><b>Calendar</b> · Chrome Glow</sub></td>
+  </tr>
+</table>
 
-```
-skin/
-  font.ttf / font.otf          menus and labels
-  font_dial.ttf                big clock and dialer digits
-  wallpaper.png                idle wallpaper
-  icons/<slot>.png             e.g. icons/messages.png (+ optional <slot>_selected.png)
-  sounds/key.ogg               key press sound
-  sounds/startup.ogg           plays when the launcher starts
-```
+## ✨ Features
 
-**Included skins** (all original art; load the zip from Settings → Import skin):
+| | |
+|---|---|
+| 🏠 **Home screen** | Carrier, big clock, date, signal and battery. Type digits to dial straight from the home screen. |
+| 🔢 **3×3 main menu** | Glossy icons; keys **1–9** jump straight to an item. |
+| 🎮 **Java games, built in** | The J2ME Loader emulator ships inside the APK. Install `.jar`/`.jad` games, then play them from **Java Games**, **All Apps** or **Favorites**. |
+| 📞 **Phone apps** | Phonebook, Recent Calls and Messages, drawn in your skin. Calls go out directly; texts are typed the classic **multi-tap** way. |
+| 🌐 **Web browser** | A D-pad arrow cursor, OK to click, keypad typing into search boxes, bookmarks, and a start page that matches your skin. |
+| 🧮 **Tools** | Keypad calculator (D-pad = + − × ÷) and a month calendar with your events. |
+| 🎨 **Skins** | Six built-in skins plus five color styles. Import your own skin as a `.zip`: fonts, icons, wallpaper, sounds and colors. |
+| 🔍 **Display size** | Scale the whole UI: icons, text and bars, from 100% to 145%. |
+| ⭐ **Favorites** | Pin any app or Java game to the left soft key. |
+| 🔤 **T9 jump** | In long lists, press 2 for A/B/C, 3 for D/E/F… |
+
+## 🎨 Skins
+
+<p align="center"><img src="docs/skins.png" alt="All skins" width="100%"></p>
+
+Pick one in **Settings → Skins**. Everything here is original artwork made for SnapBack.
 
 | Skin | Look | Font |
 |---|---|---|
-| `skins/pixel-chrome/pixel-chrome.zip` | 2000s pixel art: dithered chrome icons, pixel wallpaper, pixel menu button | SnapPixel (original, made for SnapBack) |
-| `skins/aero-bubble/aero-bubble.zip` | Frutiger Aero: glossy orbs, sky, bubbles, green hills | Source Sans 3 (OFL) |
-| `skins/glass-seven/glass-seven.zip` | 2009-era glass: glossy tiles, blue light swooshes | Open Sans (OFL) |
-| `skins/tile-eight/tile-eight.zip` | Flat colored tiles, purple ribbons, flat bars | Open Sans (OFL) |
-| `skins/flat-ten/flat-ten.zip` | Dark flat, single accent color, light beams | Inter (OFL) |
-| `skins/chrome-glow/chrome-glow.zip` | Smooth chrome-and-glass icons, deep blue | Inter (OFL) |
+| **Pixel Chrome** | 2000s pixel art: dithered chrome icons, a pixel wallpaper and a pixel menu button | SnapPixel (original) |
+| **Aero Bubble** | Frutiger Aero: glossy orbs, sky, bubbles and green hills | Source Sans 3 |
+| **Glass Seven** | Late-2000s glass: glossy tiles and blue light swooshes | Open Sans |
+| **Tile Eight** | Flat colored tiles, purple ribbons and flat bars | Open Sans |
+| **Flat Ten** | Dark and flat, with one accent color and light beams | Inter |
+| **Chrome Glow** | Smooth chrome-rimmed glass icons on deep blue | Inter |
 
-![Pixel Chrome](skins/pixel-chrome/preview.png)
-![Aero Bubble](skins/aero-bubble/preview.png)
+<details>
+<summary><b>Make your own skin</b></summary>
 
-Skins can also include `skin.txt` (colors such as `accent=#1FA8E0`, `bar_top`, `panel`, `text`, plus `flat=true`,
-`pixelated=true`, `light=true`) and `menu_key.png` for the center soft-key button. `tools/make_pixel_font.py` rebuilds SnapPixel.
+A skin is a folder (or a `.zip` of it) named `skin/`. Every file is optional; anything missing falls back to the built-in look.
 
-`skin-template/` has the full slot list and the built-in icons as editable PNGs. Zip a `skin` folder and load it from
-**Settings → Import skin (.zip)**, or copy it to `Android/data/com.scouted444.snapback/files/skin` over USB.
-**Settings → Remove skin** goes back to the defaults. Only add files you have the rights to use.
+```
+skin/
+  font.ttf / font.otf        menus and labels
+  font_dial.ttf              big clock, dialer and calculator digits
+  wallpaper.png / .jpg       idle wallpaper
+  menu_key.png               the center soft-key button
+  icons/<slot>.png           e.g. icons/messages.png
+  icons/<slot>_selected.png  optional highlighted version
+  sounds/key.ogg             key press sound
+  sounds/startup.ogg         plays when the launcher starts
+  skin.txt                   options and colors (see below)
+```
 
-## How it's built
+**Icon slots:** `calls web java messages contacts settings media tools apps` (main menu), plus
+`favorites add folder camera pictures music calculator calendar alarm info colors clock phone home wallpaper sound delete files`.
 
-The Java engine is [J2ME Loader](https://github.com/nikita36078/J2ME-Loader) (Apache-2.0). The launcher's code lives in
-`overlay/` and is added on top of a pinned J2ME Loader commit (`UPSTREAM_COMMIT`) at build time, so everything ships as **one APK**.
+**skin.txt**
+```ini
+flat=true          # no gloss on bars and highlights
+pixelated=true     # keep pixel art sharp when scaled
+light=true         # dark text for light themes
+accent=#1FA8E0     # also: accent_dark, text, text_dim, bar_top, bar_bottom, bar_text, panel, bg_top, bg_bottom
+```
 
-- `overlay/app/src/open/` – launcher source (Java) and its manifest entry
-- `tools/patch_upstream.py` – renames the app, sets the version, and hides J2ME Loader's own home icon
-- `signing/` – a fixed signing key so new builds install over old ones
-- `.github/workflows/build.yml` – builds on every push to `main` and publishes a release with the APK
+`skin-template/` has a starter skin with every built-in icon as an editable PNG. Load a skin with **Settings → Skins → Import from .zip**, or copy it to `Android/data/com.scouted444.snapback/files/skin`. Only use files you have the rights to.
+</details>
 
-To update the emulator, change `UPSTREAM_COMMIT` to a newer J2ME Loader commit.
+## ⌨️ Keys
 
-## Install on the phone
+<table>
+<tr><th>Home screen</th><th>Everywhere</th><th>Web browser</th></tr>
+<tr valign="top"><td>
 
-1. Download the APK from the latest release and install it (allow installs from unknown sources).
-2. Press **Home** and choose **SnapBack** → *Always*. (Or: Settings → Apps → Default apps → Home app.)
-3. Java games: Main Menu → Java Games → *Install game* → pick a `.jar`. The first launch of each game opens its setup screen; press *Start*.
+| Key | Action |
+|---|---|
+| Center / OK | Main menu |
+| Left soft | Favorites |
+| Right soft / Back | Java Games |
+| 0–9 \* # | Dial |
+| Send | Recent Calls |
+| ↑ | All Apps |
+| ↓ | Phonebook |
+| ← | Messages |
+| → | Web |
 
-Key mapping note: the left soft key is read as `SOFT_LEFT` or `MENU`, the right soft key as `SOFT_RIGHT` or `BACK` – that covers how most Android flip phones report them.
+</td><td>
+
+| Key | Action |
+|---|---|
+| D-pad | Move |
+| OK | Select |
+| Left soft | Options |
+| Right soft | Back |
+| 1–9 | Jump to menu item |
+| 2–9 in lists | T9 letter jump |
+
+**Typing (multi-tap)**
+
+| Key | Action |
+|---|---|
+| 2–9 | Letters (tap repeatedly) |
+| 0 | Space |
+| 1 | Punctuation |
+| \* | Symbols |
+| # | Abc / abc / ABC / 123 |
+
+</td><td>
+
+| Key | Action |
+|---|---|
+| D-pad | Move the arrow |
+| OK / 5 | Click |
+| 2 / 8 | Page up / down |
+| 4 / 6 | Back / forward |
+| 0 | Address or search |
+| 1 / 3 | Zoom out / in |
+| \* | Reload |
+| # | Bookmarks |
+
+</td></tr>
+</table>
+
+## 📲 Install
+
+1. Download the newest **`SnapBack-x.y.z.apk`** from [**Releases**](https://github.com/Scouted444/SnapBack/releases/latest).
+2. Open it on the phone and allow installs from this source.
+3. Press **Home** and choose **SnapBack → Always** (or Settings → Apps → Default apps → Home app).
+4. **Java games:** Main Menu → Java Games → *Install game* → pick a `.jar`. The first launch of each game opens its setup screen; press *Start*.
+
+Updates install over the old version. Your settings, skin and games stay.
+
+## 🛠️ How it's built
+
+SnapBack's launcher code lives in `overlay/` and is layered on top of a pinned commit of
+[J2ME Loader](https://github.com/nikita36078/J2ME-Loader) at build time, so the launcher and the emulator ship as **one APK**.
+
+| Path | What |
+|---|---|
+| `overlay/app/src/open/` | Launcher source (Java) and its manifest |
+| `skins/` | Built-in skins (bundled into the APK automatically) |
+| `skin-template/` | Starter kit for your own skins |
+| `tools/patch_upstream.py` | Renames the app, sets the version and hides the emulator's own icon |
+| `tools/make_pixel_font.py` | Builds the SnapPixel font |
+| `tools/release_notes.sh` | Writes each release's notes |
+| `UPSTREAM_COMMIT` | The J2ME Loader version used |
+| `.github/workflows/build.yml` | Builds on every push to `main` and publishes a release |
+
+## 🙏 Credits
+
+- **[J2ME Loader](https://github.com/nikita36078/J2ME-Loader)**: the Java ME emulator, Apache-2.0 (see `LICENSE-J2ME-Loader`).
+- **Fonts**: [Inter](https://rsms.me/inter/), [Source Sans 3](https://github.com/adobe-fonts/source-sans) and [Open Sans](https://github.com/googlefonts/opensans), all under the SIL Open Font License (license files inside each skin). **SnapPixel** is original.
+- Icons, wallpapers and the banner were made for SnapBack.
+
+<p align="center"><sub>Not affiliated with Motorola, Microsoft or any phone maker.</sub></p>
