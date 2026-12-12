@@ -1,0 +1,10 @@
+# Aero Bubble - Frutiger Aero
+light=true
+accent=#1FA8E0
+accent_dark=#0A6FA8
+text=#08324A
+text_dim=#3D6A80
+bar_top=#F4FBFF
+bar_bottom=#A8DCF2
+bar_text=#0B3A55
+panel=#D8F2FAFF

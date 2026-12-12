@@ -1,0 +1,10 @@
+# Tile Eight - flat tiles
+flat=true
+accent=#1BA1E2
+accent_dark=#1BA1E2
+bar_top=#1D0F33
+bar_bottom=#1D0F33
+bar_text=#FFFFFF
+panel=#E62E1A47
+text=#FFFFFF
+text_dim=#C8B8E0

@@ -32,9 +32,22 @@ skin/
   sounds/startup.ogg           plays when the launcher starts
 ```
 
-**Included skin:** `skins/chrome-glow/chrome-glow.zip` – original chrome-and-glass icons, a deep-blue wallpaper and the Inter font (SIL Open Font License).
+**Included skins** (all original art; load the zip from Settings → Import skin):
 
-![Chrome Glow](skins/chrome-glow/preview.png)
+| Skin | Look | Font |
+|---|---|---|
+| `skins/pixel-chrome/pixel-chrome.zip` | 2000s pixel art: dithered chrome icons, pixel wallpaper, pixel menu button | SnapPixel (original, made for SnapBack) |
+| `skins/aero-bubble/aero-bubble.zip` | Frutiger Aero: glossy orbs, sky, bubbles, green hills | Source Sans 3 (OFL) |
+| `skins/glass-seven/glass-seven.zip` | 2009-era glass: glossy tiles, blue light swooshes | Open Sans (OFL) |
+| `skins/tile-eight/tile-eight.zip` | Flat colored tiles, purple ribbons, flat bars | Open Sans (OFL) |
+| `skins/flat-ten/flat-ten.zip` | Dark flat, single accent color, light beams | Inter (OFL) |
+| `skins/chrome-glow/chrome-glow.zip` | Smooth chrome-and-glass icons, deep blue | Inter (OFL) |
+
+![Pixel Chrome](skins/pixel-chrome/preview.png)
+![Aero Bubble](skins/aero-bubble/preview.png)
+
+Skins can also include `skin.txt` (colors such as `accent=#1FA8E0`, `bar_top`, `panel`, `text`, plus `flat=true`,
+`pixelated=true`, `light=true`) and `menu_key.png` for the center soft-key button. `tools/make_pixel_font.py` rebuilds SnapPixel.
 
 `skin-template/` has the full slot list and the built-in icons as editable PNGs. Zip a `skin` folder and load it from
 **Settings → Import skin (.zip)**, or copy it to `Android/data/com.scouted444.snapback/files/skin` over USB.

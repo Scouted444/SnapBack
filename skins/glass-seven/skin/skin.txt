@@ -1,0 +1,9 @@
+# Glass Seven - glassy 2009-era desktop look
+accent=#3D9BE9
+accent_dark=#1A5FA8
+bar_top=#6E93BE
+bar_bottom=#1B3350
+bar_text=#FFFFFF
+panel=#C8081830
+text=#FFFFFF
+text_dim=#B8CCE4

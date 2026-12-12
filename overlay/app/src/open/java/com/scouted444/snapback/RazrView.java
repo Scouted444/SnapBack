@@ -68,6 +68,8 @@ public final class RazrView extends View {
 		BOLD = Typeface.create(base, Typeface.BOLD);
 		DIAL = Skin.fontDial != null ? Skin.fontDial : PLAIN;
 		text.scale = prefs.textScale();
+		theme = Skin.themed(Theme.get(prefs.themeIndex()));
+		Icons.setPixelated(Skin.pixelated);
 		wallCache = null;
 		invalidate();
 	}
@@ -86,7 +88,7 @@ public final class RazrView extends View {
 		super(act);
 		this.act = act;
 		this.prefs = new Prefs(act);
-		this.theme = Theme.get(prefs.themeIndex());
+		this.theme = Skin.themed(Theme.get(prefs.themeIndex()));
 		float density = act.getResources().getDisplayMetrics().widthPixels / LW;
 		this.apps = new Apps(act, Math.round(24 * Math.max(1f, density)));
 		setFocusable(true);
@@ -133,7 +135,7 @@ public final class RazrView extends View {
 
 	public void setTheme(int index) {
 		prefs.setThemeIndex(index);
-		theme = Theme.get(index);
+		theme = Skin.themed(Theme.get(index));
 		wallCache = null;
 		invalidate();
 	}
@@ -286,7 +288,7 @@ public final class RazrView extends View {
 
 	private void drawWallpaper(Canvas c) {
 		Bitmap wp = wallpaper != null ? wallpaper : Skin.wallpaper;
-		int key = theme.hashCode() * 31 + (wp == null ? 0 : wp.hashCode())
+		int key = theme.hashCode() * 31 + (wp == null ? 0 : wp.hashCode()) + (Skin.pixelated ? 3 : 0)
 				+ prefs.wallpaperStyle() * 7 + (int) lh;
 		if (wallCache == null || wallCacheKey != key) {
 			int pw = Math.max(1, getWidth()), ph = Math.max(1, getHeight());
@@ -309,7 +311,7 @@ public final class RazrView extends View {
 	}
 
 	private void paintWallpaper(Canvas c) {
-		Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+		Paint p = new Paint(Skin.pixelated ? Paint.ANTI_ALIAS_FLAG : Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 		Bitmap wallpaper = this.wallpaper != null ? this.wallpaper : Skin.wallpaper;
 		if (wallpaper != null) {
 			float sw = LW / wallpaper.getWidth(), sh = lh / wallpaper.getHeight();
@@ -361,8 +363,10 @@ public final class RazrView extends View {
 		fill.setShader(new LinearGradient(0, 0, 0, STATUS_H, theme.barTop, theme.barBottom, Shader.TileMode.CLAMP));
 		c.drawRect(0, 0, LW, STATUS_H, fill);
 		fill.setShader(null);
-		fill.setColor(0x40FFFFFF);
-		c.drawRect(0, STATUS_H - 1, LW, STATUS_H, fill);
+		if (!Skin.flat) {
+			fill.setColor(0x40FFFFFF);
+			c.drawRect(0, STATUS_H - 1, LW, STATUS_H, fill);
+		}
 
 		int col = theme.barText;
 		// signal: antenna + 5 rising bars
@@ -420,17 +424,25 @@ public final class RazrView extends View {
 
 	private void drawTitle(Canvas c, String title) {
 		float y0 = STATUS_H, y1 = STATUS_H + TITLE_H;
-		fill.setShader(new LinearGradient(0, y0, 0, y1, theme.accent, theme.accentDark, Shader.TileMode.CLAMP));
-		c.drawRect(0, y0, LW, y1, fill);
-		fill.setShader(null);
-		fill.setColor(0x30FFFFFF);
-		c.drawRect(0, y0, LW, y0 + TITLE_H / 2, fill);
+		if (Skin.flat) {
+			fill.setShader(null);
+			fill.setColor(theme.accent);
+			c.drawRect(0, y0, LW, y1, fill);
+		} else {
+			fill.setShader(new LinearGradient(0, y0, 0, y1, theme.accent, theme.accentDark, Shader.TileMode.CLAMP));
+			c.drawRect(0, y0, LW, y1, fill);
+			fill.setShader(null);
+			fill.setColor(0x30FFFFFF);
+			c.drawRect(0, y0, LW, y0 + TITLE_H / 2, fill);
+		}
 		text.setTypeface(BOLD);
 		text.setTextSize(13);
 		text.setTextAlign(Paint.Align.CENTER);
-		text.setColor(0x80000000);
 		String t = ellipsize(title, LW - 16);
-		c.drawText(t, LW / 2 + 0.8f, y1 - 6.2f, text);
+		if (!Skin.flat) {
+			text.setColor(0x80000000);
+			c.drawText(t, LW / 2 + 0.8f, y1 - 6.2f, text);
+		}
 		text.setColor(0xFFFFFFFF);
 		c.drawText(t, LW / 2, y1 - 7, text);
 	}
@@ -440,8 +452,10 @@ public final class RazrView extends View {
 		fill.setShader(new LinearGradient(0, y0, 0, lh, theme.barTop, theme.barBottom, Shader.TileMode.CLAMP));
 		c.drawRect(0, y0, LW, lh, fill);
 		fill.setShader(null);
-		fill.setColor(0x50FFFFFF);
-		c.drawRect(0, y0, LW, y0 + 1, fill);
+		if (!Skin.flat) {
+			fill.setColor(0x50FFFFFF);
+			c.drawRect(0, y0, LW, y0 + 1, fill);
+		}
 
 		text.setTypeface(BOLD);
 		text.setTextSize(12);
@@ -453,8 +467,15 @@ public final class RazrView extends View {
 		c.drawText(ellipsize(s.softRight(), 76), LW - 6, ty, text);
 
 		String mid = s.softCenter();
-		if ("MENU".equals(mid)) {
-			// the classic centre "menu" glyph: a little 2x2 grid in a pill
+		if ("MENU".equals(mid) && Skin.menuKey != null) {
+			Bitmap mk = Skin.menuKey;
+			float boxH = SOFT_H - 4, ks = Math.min(boxH / mk.getHeight(), 60f / mk.getWidth());
+			float w = mk.getWidth() * ks, h = mk.getHeight() * ks, cx = LW / 2, cy = y0 + SOFT_H / 2;
+			tmpRF.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+			Paint bp = new Paint(Skin.pixelated ? 0 : Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+			c.drawBitmap(mk, null, tmpRF, bp);
+		} else if ("MENU".equals(mid)) {
+			// the centre "menu" glyph: a little 2x2 grid in a pill
 			float cx = LW / 2, cy = y0 + SOFT_H / 2;
 			tmpRF.set(cx - 14, cy - 8, cx + 14, cy + 8);
 			fill.setColor((theme.barText & 0x00FFFFFF) | 0x30000000);
@@ -493,6 +514,12 @@ public final class RazrView extends View {
 
 	/** Draws the glossy selection bar used by lists. */
 	public void drawHighlight(Canvas c, float l, float t, float r, float b) {
+		if (Skin.flat) {
+			fill.setShader(null);
+			fill.setColor(theme.accent);
+			c.drawRect(l, t, r, b, fill);
+			return;
+		}
 		fill.setShader(new LinearGradient(0, t, 0, b, Icons.lighten(theme.accent, 0.15f), theme.accentDark,
 				Shader.TileMode.CLAMP));
 		tmpRF.set(l, t, r, b);

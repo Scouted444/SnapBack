@@ -1,0 +1,10 @@
+# Flat Ten - dark flat
+flat=true
+accent=#0A74D6
+accent_dark=#0A74D6
+bar_top=#000000
+bar_bottom=#000000
+bar_text=#FFFFFF
+panel=#E6171717
+text=#FFFFFF
+text_dim=#A0A0A0

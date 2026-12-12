@@ -42,6 +42,22 @@ public final class Theme {
 					0xFFFFFFFF, 0xFFD9C08A, 0xFF5E4A1E, 0xFF1E1606, 0xFFFFF4D8, 0xE61A1204, false),
 	};
 
+	/** Copy with colours replaced from a skin's skin.txt (keys like accent, bar_top, text...). */
+	public Theme with(java.util.Map<String, Integer> c) {
+		return new Theme(name,
+				pick(c, "bg_top", bgTop), pick(c, "bg_bottom", bgBottom), pick(c, "glow", glow),
+				pick(c, "accent", accent), pick(c, "accent_dark", accentDark),
+				pick(c, "text", text), pick(c, "text_dim", textDim),
+				pick(c, "bar_top", barTop), pick(c, "bar_bottom", barBottom), pick(c, "bar_text", barText),
+				pick(c, "panel", panel),
+				c.containsKey("light") ? c.get("light") != 0 : light);
+	}
+
+	private static int pick(java.util.Map<String, Integer> c, String k, int def) {
+		Integer v = c.get(k);
+		return v == null ? def : v;
+	}
+
 	public static Theme get(int index) {
 		if (index < 0 || index >= ALL.length) index = 0;
 		return ALL[index];

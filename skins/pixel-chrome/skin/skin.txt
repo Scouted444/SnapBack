@@ -1,0 +1,8 @@
+# Pixel Chrome - 2000s pixel art
+pixelated=true
+accent=#2F84F0
+accent_dark=#123074
+bar_top=#2A3550
+bar_bottom=#0B1020
+bar_text=#E8F4FF
+panel=#E6081226

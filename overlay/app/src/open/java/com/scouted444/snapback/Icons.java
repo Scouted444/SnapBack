@@ -38,6 +38,12 @@ public final class Icons {
 
 	private Icons() {}
 
+	/** Nearest-neighbour scaling so pixel-art skins stay sharp. */
+	public static void setPixelated(boolean p) {
+		BMP.setFilterBitmap(!p);
+		BMP.setAntiAlias(!p);
+	}
+
 	public static int color(int kind) {
 		return COLORS[Math.max(0, Math.min(COLORS.length - 1, kind))];
 	}

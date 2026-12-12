@@ -42,7 +42,10 @@ public final class Skin {
 	private static final String[] FNT = {".ttf", ".otf"};
 
 	public static Typeface font, fontDial;
-	public static Bitmap wallpaper;
+	public static Bitmap wallpaper, menuKey;
+	/** skin.txt: pixelated=true keeps pixel art crisp; flat=true drops gloss from bars and highlights. */
+	public static boolean pixelated, flat;
+	private static final java.util.Map<String, Integer> colors = new java.util.HashMap<>();
 	public static final Bitmap[] icons = new Bitmap[Icons.NAMES.length];
 	public static final Bitmap[] iconsSel = new Bitmap[Icons.NAMES.length];
 	private static File keySound, startupSound;
@@ -69,6 +72,8 @@ public final class Skin {
 		font = typeface(find(d, "font", FNT));
 		fontDial = typeface(find(d, "font_dial", FNT));
 		wallpaper = decode(find(d, "wallpaper", IMG), 1280);
+		menuKey = decode(find(d, "menu_key", IMG), 256);
+		readOptions(new File(d, "skin.txt"));
 		File id = new File(d, "icons");
 		for (int i = 0; i < Icons.NAMES.length; i++) {
 			icons[i] = decode(find(id, Icons.NAMES[i], IMG), 256);
@@ -94,8 +99,45 @@ public final class Skin {
 		}
 	}
 
+	private static void readOptions(File f) {
+		pixelated = false;
+		flat = false;
+		colors.clear();
+		if (!f.isFile()) return;
+		try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+			String line;
+			while ((line = r.readLine()) != null) {
+				line = line.trim();
+				if (line.isEmpty() || line.startsWith("#")) continue;
+				int eq = line.indexOf('=');
+				if (eq < 0) continue;
+				String k = line.substring(0, eq).trim().toLowerCase(Locale.ROOT);
+				String v = line.substring(eq + 1).trim();
+				if (k.equals("pixelated")) pixelated = v.equalsIgnoreCase("true");
+				else if (k.equals("flat")) flat = v.equalsIgnoreCase("true");
+				else if (k.equals("light")) colors.put("light", v.equalsIgnoreCase("true") ? 1 : 0);
+				else if (v.startsWith("#")) {
+					try {
+						long c = Long.parseLong(v.substring(1), 16);
+						if (v.length() == 7) c |= 0xFF000000L;
+						colors.put(k, (int) c);
+					} catch (NumberFormatException ignored) {
+					}
+				}
+			}
+		} catch (Exception ignored) {
+		}
+	}
+
+	/** The chosen colour style with any colours from skin.txt laid on top. */
+	public static Theme themed(Theme base) {
+		if (colors.isEmpty()) return base;
+		return base.with(colors);
+	}
+
 	/** True when the skin folder supplies at least one file. */
 	public static boolean active() {
+		if (!colors.isEmpty() || menuKey != null) return true;
 		if (font != null || fontDial != null || wallpaper != null || keySound != null || startupSound != null)
 			return true;
 		for (Bitmap b : icons) if (b != null) return true;

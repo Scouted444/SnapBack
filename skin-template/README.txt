@@ -10,6 +10,10 @@ skin/
   icons/<slot>_selected.png      optional: shown when the icon is highlighted
   sounds/key.ogg / .wav / .mp3   key press sound (replaces the beeps)
   sounds/startup.ogg / ...       plays when the launcher starts
+  menu_key.png                   center soft-key button
+  skin.txt                       options: flat=true, pixelated=true, light=true,
+                                 colors like accent=#1FA8E0 (also accent_dark, text,
+                                 text_dim, bar_top, bar_bottom, bar_text, panel)
 
 Icon slots (the PNGs in icons/ are the built-in icons, ready to edit or replace):
   Main menu: calls, web, java, messages, contacts, settings, media, tools, apps
