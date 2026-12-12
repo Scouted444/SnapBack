@@ -32,6 +32,10 @@ skin/
   sounds/startup.ogg           plays when the launcher starts
 ```
 
+**Included skin:** `skins/chrome-glow/chrome-glow.zip` – original chrome-and-glass icons, a deep-blue wallpaper and the Inter font (SIL Open Font License).
+
+![Chrome Glow](skins/chrome-glow/preview.png)
+
 `skin-template/` has the full slot list and the built-in icons as editable PNGs. Zip a `skin` folder and load it from
 **Settings → Import skin (.zip)**, or copy it to `Android/data/com.scouted444.snapback/files/skin` over USB.
 **Settings → Remove skin** goes back to the defaults. Only add files you have the rights to use.

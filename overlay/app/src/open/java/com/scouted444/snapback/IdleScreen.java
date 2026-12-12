@@ -54,11 +54,11 @@ public final class IdleScreen extends Screen {
 		shadowText(c, time, w / 2, cy, fg, shadow);
 		t.setLetterSpacing(0f);
 		if (!h24) {
-			t.setTypeface(RazrView.BOLD);
-			t.setTextSize(12);
 			String ampm = Calendar.getInstance().get(Calendar.AM_PM) == Calendar.AM ? "AM" : "PM";
+			t.setTypeface(RazrView.DIAL);
 			t.setTextSize(52);
 			float tw = t.measureText(time);
+			t.setTypeface(RazrView.BOLD);
 			t.setTextSize(12);
 			t.setTextAlign(Paint.Align.LEFT);
 			shadowText(c, ampm, w / 2 + tw / 2 + 3, cy - 30, fg, shadow);
