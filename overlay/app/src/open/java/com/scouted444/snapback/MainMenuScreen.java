@@ -31,21 +31,29 @@ public final class MainMenuScreen extends Screen {
 	@Override
 	public void draw(Canvas c, float w, float top, float bottom) {
 		float cw = w / 3f, ch = (bottom - top) / 3f;
-		float icon = Math.min(cw, ch) * 0.5f;
+		// Icons keep a fixed logical size, so Display size makes them bigger too. When the
+		// cells get tight, the small labels go (the title bar still names the highlighted item)
+		// and the icon gets the whole cell.
+		boolean labels = ch >= 70;
+		float icon = labels
+				? Math.min(Math.min(cw * 0.66f, (ch - 22) / 1.22f), 40f)
+				: Math.min((Math.min(cw, ch) - 4) / 1.22f, 40f);
 		Paint t = host.text;
 		for (int i = 0; i < 9; i++) {
 			int col = i % 3, row = i / 3;
-			float cx = col * cw + cw / 2, cy = top + row * ch + ch / 2 - 5;
+			float cx = col * cw + cw / 2, cy = top + row * ch + ch / 2 - (labels ? 5 : 0);
 			boolean s = i == sel;
 			if (s) {
 				host.drawHighlight(c, col * cw + 4, top + row * ch + 4, (col + 1) * cw - 4, top + (row + 1) * ch - 4);
 			}
 			Icons.draw(c, ICONS[i], cx, cy, s ? icon * 1.22f : icon, s);
-			t.setTypeface(s ? RazrView.BOLD : RazrView.PLAIN);
-			t.setTextSize(9.5f);
-			t.setTextAlign(Paint.Align.CENTER);
-			t.setColor(s ? 0xFFFFFFFF : host.theme.textDim);
-			c.drawText(host.ellipsize(LABELS[i], cw - 6), cx, top + (row + 1) * ch - 8, t);
+			if (labels) {
+				t.setTypeface(s ? RazrView.BOLD : RazrView.PLAIN);
+				t.setTextSize(9.5f);
+				t.setTextAlign(Paint.Align.CENTER);
+				t.setColor(s ? 0xFFFFFFFF : host.theme.textDim);
+				c.drawText(host.ellipsize(LABELS[i], cw - 6), cx, top + (row + 1) * ch - 8, t);
+			}
 		}
 		// number hints in the corner of each cell, like the keypad layout
 		t.setTextSize(8);

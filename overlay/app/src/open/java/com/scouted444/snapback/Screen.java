@@ -41,6 +41,9 @@ public abstract class Screen {
 
 	public void onShow() {}
 
+	/** True for the browser: its content area is a hole the web page shows through. */
+	public boolean showsWebView() { return false; }
+
 	/** Whether the wallpaper shows through behind this screen. */
 	public boolean transparent() { return false; }
 

@@ -36,6 +36,44 @@ public final class Prefs {
 	public boolean javaInApps() { return sp.getBoolean("javaInApps", true); }
 	public void setJavaInApps(boolean b) { sp.edit().putBoolean("javaInApps", b).apply(); }
 
+	public String browserHome() { return sp.getString("webHome", BrowserScreen.HOME); }
+	public void setBrowserHome(String u) { if (u != null) sp.edit().putString("webHome", u).apply(); }
+	public void setBrowserLast(String u) { if (u != null) sp.edit().putString("webLast", u).apply(); }
+
+	/** Bookmarks as {title, url}. */
+	public List<String[]> bookmarks() {
+		String raw = sp.getString("bookmarks", "Google\thttps://www.google.com\nWikipedia\thttps://en.m.wikipedia.org");
+		List<String[]> out = new ArrayList<>();
+		for (String line : raw.split("\n")) {
+			int tab = line.indexOf('\t');
+			if (tab > 0) out.add(new String[]{line.substring(0, tab), line.substring(tab + 1)});
+		}
+		return out;
+	}
+
+	private void saveBookmarks(List<String[]> list) {
+		StringBuilder sb = new StringBuilder();
+		for (String[] b : list) {
+			if (sb.length() > 0) sb.append('\n');
+			sb.append(b[0].replace('\t', ' ').replace('\n', ' ')).append('\t').append(b[1]);
+		}
+		sp.edit().putString("bookmarks", sb.toString()).apply();
+	}
+
+	public void addBookmark(String title, String url) {
+		if (url == null) return;
+		List<String[]> l = bookmarks();
+		for (String[] b : l) if (b[1].equals(url)) return;
+		l.add(new String[]{title == null || title.isEmpty() ? url : title, url});
+		saveBookmarks(l);
+	}
+
+	public void removeBookmark(String url) {
+		List<String[]> l = bookmarks();
+		for (int i = l.size() - 1; i >= 0; i--) if (l.get(i)[1].equals(url)) l.remove(i);
+		saveBookmarks(l);
+	}
+
 	public float textScale() { return sp.getInt("textPct", 100) / 100f; }
 	public int textPct() { return sp.getInt("textPct", 100); }
 	public void setTextPct(int p) { sp.edit().putInt("textPct", p).apply(); }

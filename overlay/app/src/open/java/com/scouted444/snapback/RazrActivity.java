@@ -68,6 +68,31 @@ public final class RazrActivity extends Activity {
 	}
 
 	private RazrView view;
+	private android.widget.FrameLayout root;
+	private android.webkit.WebView web;
+
+	/** Puts the browser's WebView under the launcher (called once, on first use). */
+	public void attachBrowser(android.webkit.WebView w) {
+		web = w;
+		web.setVisibility(View.GONE);
+		root.addView(web, 0, new android.widget.FrameLayout.LayoutParams(-1, -1));
+		onStackChanged();
+	}
+
+	/** Shows the web page only while the browser screen is on top, sized to its content area. */
+	public void onStackChanged() {
+		if (web == null || view == null) return;
+		boolean show = view.top().showsWebView();
+		android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) web.getLayoutParams();
+		int t = view.contentTopPx(), b = view.contentBottomInsetPx();
+		if (lp.topMargin != t || lp.bottomMargin != b) {
+			lp.topMargin = t;
+			lp.bottomMargin = b;
+			web.setLayoutParams(lp);
+		}
+		web.setVisibility(show ? View.VISIBLE : View.GONE);
+		if (show) web.onResume();
+	}
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override
@@ -93,7 +118,9 @@ public final class RazrActivity extends Activity {
 					WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
 		}
 		view = new RazrView(this);
-		setContentView(view);
+		root = new android.widget.FrameLayout(this);
+		root.addView(view, new android.widget.FrameLayout.LayoutParams(-1, -1));
+		setContentView(root);
 		view.requestFocus();
 		view.apps.reload(list -> view.refreshAll());
 		loadWallpaper();
@@ -146,6 +173,7 @@ public final class RazrActivity extends Activity {
 	@Override
 	protected void onPause() {
 		super.onPause();
+		if (web != null) web.onPause();
 		try { unregisterReceiver(receiver); } catch (Exception ignored) {}
 		try { unregisterReceiver(packages); } catch (Exception ignored) {}
 	}

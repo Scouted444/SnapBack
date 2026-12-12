@@ -59,6 +59,10 @@ public final class Menus {
 	}
 
 	public static void web(RazrView host) {
+		BrowserScreen.open(host);
+	}
+
+	public static void phoneBrowser(RazrView host) {
 		launchAny(host,
 				selector(Intent.CATEGORY_APP_BROWSER),
 				new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")));

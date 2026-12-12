@@ -107,8 +107,21 @@ public final class RazrView extends View {
 	public void push(Screen s) {
 		stack.add(s);
 		s.onShow();
+		stackChanged();
+	}
+
+	private void stackChanged() {
+		act.onStackChanged();
 		invalidate();
 	}
+
+	/** Device pixels per logical pixel. */
+	public float scale() { return scale; }
+
+	/** Top of the content area (under the title bar) in device pixels, for the current screen. */
+	public int contentTopPx() { return Math.round(contentTop(top()) * scale); }
+
+	public int contentBottomInsetPx() { return Math.round(SOFT_H * scale); }
 
 	public void replaceTop(Screen s) {
 		if (stack.size() > 1) stack.remove(stack.size() - 1);
@@ -120,13 +133,13 @@ public final class RazrView extends View {
 			stack.remove(stack.size() - 1);
 			top().onShow();
 		}
-		invalidate();
+		stackChanged();
 	}
 
 	public void home() {
 		while (stack.size() > 1) stack.remove(stack.size() - 1);
 		top().onShow();
-		invalidate();
+		stackChanged();
 	}
 
 	public void refreshAll() {
@@ -214,6 +227,8 @@ public final class RazrView extends View {
 		float x = e.getX() / scale, y = e.getY() / scale;
 		switch (e.getActionMasked()) {
 			case MotionEvent.ACTION_DOWN:
+				// in the browser, touches on the page go to the page itself
+				if (top().showsWebView() && y > contentTop(top()) && y < lh - SOFT_H) return false;
 				downX = x;
 				downY = y;
 				lastY = y;
@@ -268,6 +283,7 @@ public final class RazrView extends View {
 		scale = w / LW;
 		lh = h / scale;
 		wallCache = null;
+		act.onStackChanged();
 		invalidate();
 	}
 
@@ -278,10 +294,22 @@ public final class RazrView extends View {
 		c.save();
 		c.scale(scale, scale);
 		Screen s = top();
-		drawWallpaper(c);
 		float top = contentTop(s);
 		float bottom = lh - SOFT_H;
-		if (!s.transparent()) {
+		if (s.showsWebView()) {
+			// leave the content area see-through so the web page below shows
+			c.save();
+			c.clipRect(0, 0, LW, top);
+			drawWallpaper(c);
+			c.restore();
+			c.save();
+			c.clipRect(0, bottom, LW, lh);
+			drawWallpaper(c);
+			c.restore();
+		} else {
+			drawWallpaper(c);
+		}
+		if (!s.transparent() && !s.showsWebView()) {
 			fill.setShader(null);
 			fill.setColor(theme.panel);
 			c.drawRect(0, top, LW, bottom, fill);
