@@ -15,6 +15,8 @@ import android.telephony.SignalStrength;
 import android.telephony.TelephonyManager;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.Window;
 import android.view.WindowManager;
 
@@ -45,6 +47,11 @@ public final class RazrActivity extends Activity {
 		super.onCreate(state);
 		requestWindowFeature(Window.FEATURE_NO_TITLE);
 		getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+		if (Build.VERSION.SDK_INT >= 28) {
+			// draw over a display cutout too, so no black strip is left at the top
+			getWindow().getAttributes().layoutInDisplayCutoutMode =
+					WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+		}
 		view = new RazrView(this);
 		setContentView(view);
 		view.requestFocus();
@@ -144,12 +151,31 @@ public final class RazrActivity extends Activity {
 		// handled as a key in dispatchKeyEvent; never leave the home screen
 	}
 
+	/** Hides both the status bar and the bottom navigation bar ("Back" bar) for good. */
 	@SuppressWarnings("deprecation")
 	private void hideSystemBars() {
 		View d = getWindow().getDecorView();
+		if (Build.VERSION.SDK_INT >= 30) {
+			getWindow().setDecorFitsSystemWindows(false);
+			WindowInsetsController c = d.getWindowInsetsController();
+			if (c != null) {
+				c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+				c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+			}
+		}
 		d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+				| View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+				| View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
 				| View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+				| View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
 				| View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+	}
+
+	@Override
+	public void onWindowFocusChanged(boolean hasFocus) {
+		super.onWindowFocusChanged(hasFocus);
+		// dialogs and the volume panel can bring the bars back; hide them again
+		if (hasFocus) hideSystemBars();
 	}
 
 	// ------------------------------------------------------------------ keypad
